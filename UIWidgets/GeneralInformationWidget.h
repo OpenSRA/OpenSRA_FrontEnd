@@ -36,37 +36,29 @@ UPDATES, ENHANCEMENTS, OR MODIFICATIONS.
 
 *************************************************************************** */
 
-// Written by: Stevan Gavrilovic
-// Latest revision: 09.30.2020
+// Written by: Stevan Gavrilovic, University of California, Berkeley
 
-#include <SimCenterWidget.h>
+#include "SimCenterAppWidget.h"
 
-class QLineEdit;
-class QGridLayout;
 class QComboBox;
+class QGridLayout;
+class QLineEdit;
 
-class GeneralInformationWidget : public SimCenterWidget
+class GeneralInformationWidget : public SimCenterAppWidget
 {
     Q_OBJECT
 
-private:
     explicit GeneralInformationWidget(QWidget *parent = 0);
     ~GeneralInformationWidget();
-    static GeneralInformationWidget *theInstance;
 
 public:
-    static GeneralInformationWidget *getInstance(void);
-
     bool outputToJSON(QJsonObject &rvObject);
     bool inputFromJSON(QJsonObject &rvObject);
-    bool outputToJSON(QJsonArray &arrayObject);
-    bool inputFromJSON(QJsonArray &arrayObject);
 
     void clear(void);
 
-public slots:
-
-signals:
+private slots:
+    void chooseDirectoryDialog(void);
 
 private:
 
