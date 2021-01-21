@@ -78,10 +78,10 @@ DamageMeasureWidget::DamageMeasureWidget(QWidget *parent): SimCenterAppWidget(pa
 
     DMPipeStrain = new DMPipeStrainWidget(this);
 
-    theComponentSelection->addComponent("Pipe Strain",DMPipeStrain);
+    theComponentSelection->addComponent("Transient\nPipe Strain",DMPipeStrain);
     theComponentSelection->addComponent("DM 2",this->getDM2Widget());
 
-    theComponentSelection->displayComponent("Pipe Strain");
+    theComponentSelection->displayComponent("Transient\nPipe Strain");
 
     theComponentSelection->setWidth(120);
 
