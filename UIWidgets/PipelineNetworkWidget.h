@@ -58,6 +58,8 @@ public:
 
     void clear(void);
 
+    QGISGasPipelineInputWidget *getTheComponentInputWidget() const;
+
 signals:
 
 public slots:
