@@ -55,7 +55,7 @@ public:
 
     bool setData(const QModelIndex &index, const QVariant &value, int role = Qt::EditRole)  Q_DECL_OVERRIDE;
 
-    void populateData(const QVector<QStringList>& data, const QStringList& header);
+    void populateData(const QVector<QVector<QVariant>>& data);
 
     int rowCount(const QModelIndex &parent = QModelIndex()) const Q_DECL_OVERRIDE;
     int columnCount(const QModelIndex &parent = QModelIndex()) const Q_DECL_OVERRIDE;
@@ -64,9 +64,11 @@ public:
 
     QVariant item(const int row, const int col) const;
 
-    QVector<QStringList>& getTableData();
+    QVector<QVector<QVariant>>& getTableData();
 
     QStringList getHeaderStringList() const;
+
+    void setHeaderStringList(const QStringList &newHeaderStringList);
 
 signals:
 
@@ -74,7 +76,7 @@ signals:
 
 private:
 
-    QVector<QStringList> tableData;
+    QVector<QVector<QVariant>> tableData;
     QStringList headerStringList;
 
     int numRows;
