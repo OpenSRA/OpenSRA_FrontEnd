@@ -59,7 +59,6 @@ public:
 
 private slots:
     void chooseDirectoryDialog(void);
-    void showToolTip(void);
 
 private:
 
