@@ -2,7 +2,7 @@
 Copyright (c) 2016-2017, The Regents of the University of California (Regents).
 All rights reserved.
 
-Redistribution and use in source and binary forms, with or without 
+Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are met:
 
 1. Redistributions of source code must retain the above copyright notice, this
@@ -26,10 +26,10 @@ The views and conclusions contained in the software and documentation are those
 of the authors and should not be interpreted as representing official policies,
 either expressed or implied, of the FreeBSD Project.
 
-REGENTS SPECIFICALLY DISCLAIMS ANY WARRANTIES, INCLUDING, BUT NOT LIMITED TO, 
+REGENTS SPECIFICALLY DISCLAIMS ANY WARRANTIES, INCLUDING, BUT NOT LIMITED TO,
 THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE.
-THE SOFTWARE AND ACCOMPANYING DOCUMENTATION, IF ANY, PROVIDED HEREUNDER IS 
-PROVIDED "AS IS". REGENTS HAS NO OBLIGATION TO PROVIDE MAINTENANCE, SUPPORT, 
+THE SOFTWARE AND ACCOMPANYING DOCUMENTATION, IF ANY, PROVIDED HEREUNDER IS
+PROVIDED "AS IS". REGENTS HAS NO OBLIGATION TO PROVIDE MAINTENANCE, SUPPORT,
 UPDATES, ENHANCEMENTS, OR MODIFICATIONS.
 
 *************************************************************************** */
@@ -40,6 +40,7 @@ UPDATES, ENHANCEMENTS, OR MODIFICATIONS.
 #include "SimCenterJsonWidget.h"
 #include "sectiontitle.h"
 #include "SimCenterComponentSelection.h"
+#include "WorkflowAppOpenSRA.h"
 
 #include <QListWidget>
 #include <QGroupBox>
@@ -56,7 +57,7 @@ UPDATES, ENHANCEMENTS, OR MODIFICATIONS.
 #include <QFileDialog>
 #include <QPushButton>
 
-DamageMeasureWidget::DamageMeasureWidget(QWidget *parent): SimCenterAppWidget(parent)
+DamageMeasureWidget::DamageMeasureWidget(QJsonObject mainObj, QWidget *parent): SimCenterAppWidget(parent)
 {
     QVBoxLayout *mainLayout = new QVBoxLayout(this);
     mainLayout->setMargin(0);
@@ -75,13 +76,30 @@ DamageMeasureWidget::DamageMeasureWidget(QWidget *parent): SimCenterAppWidget(pa
     theHeaderLayout->addStretch(1);
     mainLayout->addLayout(theHeaderLayout);
 
-    auto theComponentSelection = new SimCenterComponentSelection(this);
+    theComponentSelection = new SimCenterComponentSelection(this);
 
-    DMPipeStrain = new SimCenterJsonWidget("TransientPipeStrain", "DamageMeasure", this);
+    auto thisObj = mainObj.value("DamageMeasure").toObject();
 
-    theComponentSelection->addComponent("Transient\nPipe Strain",DMPipeStrain);
+    foreach(const QJsonValue &value, thisObj)
+    {
+        auto currObj = value.toObject();
 
-    theComponentSelection->displayComponent("Transient\nPipe Strain");
+        if(currObj.value("ToDisplay").toBool(false) == false)
+            continue;
+
+        auto nameToDisplay = currObj.value("NameToDisplay").toString();
+
+        auto newWidget = new SimCenterJsonWidget(nameToDisplay, currObj);
+
+        if(newWidget == nullptr)
+        {
+            this->errorMessage("Error creating the widget "+nameToDisplay);
+            continue;
+        }
+
+        theComponentSelection->addComponent(nameToDisplay,newWidget);
+        vecWidgets.append(newWidget);
+    }
 
     theComponentSelection->setWidth(120);
     theComponentSelection->setItemWidthHeight(120,70);
@@ -103,7 +121,17 @@ bool DamageMeasureWidget::outputToJSON(QJsonObject &jsonObject)
 
     QJsonObject typeObj;
 
-    DMPipeStrain->outputToJSON(typeObj);
+    auto currComponent = theComponentSelection->selectedComponentText();
+
+    auto thisComponent = this->getComponentFromName(currComponent);
+
+    if(!thisComponent)
+    {
+        this->errorMessage("Error could not find the component in the vector with type "+currComponent);
+        return false;
+    }
+
+    thisComponent->outputToJSON(typeObj);
 
     outputObj.insert("Type",typeObj);
 
@@ -115,27 +143,54 @@ bool DamageMeasureWidget::outputToJSON(QJsonObject &jsonObject)
 
 bool DamageMeasureWidget::inputFromJSON(QJsonObject &jsonObject)
 {
-    auto typeObj = jsonObject["Type"].toObject();
+    auto typeObj = jsonObject.value("Type").toString();
 
     if(typeObj.isEmpty())
         return false;
 
-    auto transPipeStrainObj = typeObj["TransientPipeStrain"].toObject();
-    if(!transPipeStrainObj.isEmpty())
-        DMPipeStrain->inputFromJSON(transPipeStrainObj);
+    auto res = theComponentSelection->displayComponent(typeObj);
+
+    if(!res)
+    {
+        this->errorMessage("Error could not find the type in the component selection "+typeObj);
+        return false;
+    }
+
+    auto thisComponent = this->getComponentFromName(typeObj);
+
+    if(!thisComponent)
+    {
+        this->errorMessage("Error could not find the component in the vector with type "+typeObj);
+        return false;
+    }
+
+    thisComponent->inputFromJSON(jsonObject);
+
 
     return true;
+}
+
+SimCenterAppWidget* DamageMeasureWidget::getComponentFromName(const QString& name)
+{
+    for(auto&& it : vecWidgets)
+    {
+        if(it->objectName().compare(name) == 0)
+            return it;
+    }
+    return nullptr;
 }
 
 
 bool DamageMeasureWidget::copyFiles(QString &destDir)
 {
-    return false;
+    Q_UNUSED(destDir);
+    return true;
 }
 
 
 void DamageMeasureWidget::clear(void)
 {
-    DMPipeStrain->clear();
+    for(auto&& it : vecWidgets)
+        it->clear();
 }
 

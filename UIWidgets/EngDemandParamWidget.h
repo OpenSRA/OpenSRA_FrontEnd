@@ -43,7 +43,7 @@ class EngDemandParamWidget : public  SimCenterAppWidget
 {
     Q_OBJECT
 public:
-    explicit EngDemandParamWidget(QWidget *parent = 0);
+    explicit EngDemandParamWidget(QJsonObject mainObj, QWidget *parent = nullptr);
     ~EngDemandParamWidget();
 
     bool outputToJSON(QJsonObject &jsonObject) override;
@@ -59,13 +59,13 @@ public slots:
 
 private:
 
-    EDPLandslideWidget* EDPLandslide;
-    SimCenterJsonWidget* EDPLiquefaction;
-    SimCenterJsonWidget* EDPLatSpread;
-    SimCenterJsonWidget* EDPGroundSettlement;
-    SimCenterJsonWidget* EDPGroundStrain;
-    SimCenterJsonWidget* EDPSurfFaultRup;
-    SimCenterJsonWidget* EDPSubSurfFaultRup;
+    EDPLandslideWidget* EDPLandslide = nullptr;
+    SimCenterJsonWidget* EDPLiquefaction = nullptr;
+    SimCenterJsonWidget* EDPLatSpread = nullptr;
+    SimCenterJsonWidget* EDPGroundSettlement = nullptr;
+    SimCenterJsonWidget* EDPGroundStrain = nullptr;
+    SimCenterJsonWidget* EDPSurfFaultRup = nullptr;
+    SimCenterJsonWidget* EDPSubSurfFaultRup = nullptr;
 };
 
 #endif // EDP_EARTHQUAKE_SELECTION_H
