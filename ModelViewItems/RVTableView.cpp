@@ -50,10 +50,10 @@ RVTableView::RVTableView(QWidget *parent) : QTableView(parent)
 {
     tableModel = new RVTableModel();
     this->setModel(tableModel);
-    this->setToolTip("Specify the random variables");
+    this->setToolTip("Specify the input parameters");
     this->verticalHeader()->setVisible(false);
     this->horizontalHeader()->setSectionResizeMode(QHeaderView::Stretch);
-    //this->horizontalHeader()->setSectionResizeMode(QHeaderView::ResizeToContents);
+    this->setWordWrap(true);
 
     this->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
     this->setVerticalScrollBarPolicy(Qt::ScrollBarAsNeeded);
@@ -80,7 +80,7 @@ void RVTableView::resizeEvent(QResizeEvent *event)
 //    if (this->horizontalScrollBar()->isVisible())
 //        height += this->horizontalScrollBar()->height();
 
-//    this->setMinimumHeight(height + 2);
+//    this->setFixedHeight(height + 2);
 }
 
 
@@ -126,4 +126,10 @@ RVTableModel *RVTableView::getTableModel() const
 QVariant RVTableView::item(int row, int col)
 {
     return tableModel->item(row,col);
+}
+
+
+void RVTableView::updateTable(void)
+{
+    tableModel->update();
 }

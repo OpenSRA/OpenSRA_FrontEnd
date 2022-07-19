@@ -45,6 +45,7 @@ class OpenSHAWidget;
 class JsonGroupBoxWidget;
 class ShakeMapWidget;
 class UserDefinedApplication;
+class UserInputFaultWidget;
 
 class QComboBox;
 class QGroupBox;
@@ -75,20 +76,22 @@ public slots:
 
 private:
 
-    QComboBox* IMSelectCombo;
+    QComboBox* IMSelectCombo = nullptr;
 
-    OpenSHAWidget* openSHA;
-    ShakeMapWidget* shakeMap;
+    OpenSHAWidget* openSHA = nullptr;
+    ShakeMapWidget* shakeMap = nullptr;
 
-    QWidget* shakeMapStackedWidget;
+    QWidget* shakeMapStackedWidget = nullptr;
 
-    QStackedWidget* mainPanel;
+    QStackedWidget* mainPanel = nullptr;
 
     QWidget* getIMBox(void);
     QWidget* getCorrelationWidget(void);
 
-    JsonGroupBoxWidget* typeWidget;
-    JsonGroupBoxWidget* corrWidget;
+    JsonGroupBoxWidget* typeWidget = nullptr;
+    JsonGroupBoxWidget* corrWidget = nullptr;
+
+    UserInputFaultWidget* userFaultWidget = nullptr;
 
 };
 
