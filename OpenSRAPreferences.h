@@ -61,6 +61,8 @@ public:
     QString getPython(void);
     QString getAppDir(void);
     QString getLocalWorkDir(void);
+    QString getAppDataDir(void);
+
     void setLocalWorkDir(const QString &value);
 
 public slots:
@@ -68,10 +70,14 @@ public slots:
     void resetPreferences(bool);
     void quitPreferences(bool);
     void loadPreferences(void);
+    void handleBrowseButtonClicked(void);
 
 signals:
 
 private:
+
+    QLineEdit *appDataDirLineEdit;
+
     QLineEdit *customPythonLineEdit;
     QLineEdit *customAppDirLineEdit;
     QCheckBox* customAppDirCheckBox;
