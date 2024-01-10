@@ -141,6 +141,11 @@ void LosAngelesPipelineWidget::setTheNodesWidget(PointAssetInputWidget *newTheNo
 
 void LosAngelesPipelineWidget::handleLoadData(void)
 {
+    // clear previously loaded network
+//    this->clear();
+//    auto pipelinesMainLayer = this->getMainLayer();
+//    if(pipelinesMainLayer != nullptr)
+//        theVisualizationWidget->removeLayer(pipelinesMainLayer);
 
     if(isLoaded)
         return;
@@ -168,5 +173,8 @@ void LosAngelesPipelineWidget::handleLoadData(void)
     this->statusMessage("Loading the Los Angeles network at : "+path);
 
     this->loadAssetData();
+
+    // zoom to layer
+//    theVisualizationWidget->zoomToLayer(this->getMainLayer());
 
 }
