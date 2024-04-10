@@ -1,5 +1,5 @@
-#ifndef UQ_ENGINE_SELECTION_H
-#define UQ_ENGINE_SELECTION_H
+#ifndef PipelineNetworkWidget_H
+#define PipelineNetworkWidget_H
 /* *****************************************************************************
 Copyright (c) 2016-2017, The Regents of the University of California (Regents).
 All rights reserved.
@@ -65,8 +65,13 @@ public:
     explicit PipelineNetworkWidget(VisualizationWidget* visWidget, QWidget *parent = nullptr);
     ~PipelineNetworkWidget();
 
-    bool outputToJSON(QJsonObject &rvObject);
+
+    bool inputAppDataFromJSON(QJsonObject &jsonObject);
+    bool outputAppDataToJSON(QJsonObject &jsonObject);
+
     bool inputFromJSON(QJsonObject &rvObject);
+    bool outputToJSON(QJsonObject &rvObject);
+
     bool copyFiles(QString &destName);
 
     LineAssetInputWidget *getTheBelowGroundInputWidget() const;
@@ -101,4 +106,4 @@ private:
 //    QVector<AssetInputWidget*> vectorOfComponents;
 };
 
-#endif // WIND_SELECTION_H
+#endif // PipelineNetworkWidget_H
