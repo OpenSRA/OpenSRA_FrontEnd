@@ -58,11 +58,12 @@ UPDATES, ENHANCEMENTS, OR MODIFICATIONS.
 #include <QDialog>
 #include <QDir>
 #include <QPushButton>
+#include <QTimer>
 
 RandomVariablesWidget::RandomVariablesWidget(QWidget *parent) : SimCenterAppWidget(parent)
 {
     verticalLayout = new QVBoxLayout(this);
-    verticalLayout->setMargin(2);
+    verticalLayout->setContentsMargins(2, 2, 2, 2);
     verticalLayout->setSpacing(2);
 
     RVTableHeaders = QStringList({"Name","Description","Source","Distribution Type","Mean or Median","Sigma","CoV","Distribution Min","Distribution Max","From Model"});
@@ -75,6 +76,35 @@ RandomVariablesWidget::RandomVariablesWidget(QWidget *parent) : SimCenterAppWidg
 RandomVariablesWidget::~RandomVariablesWidget()
 {
 
+}
+
+
+void RandomVariablesWidget::setCurrentlyViewable(bool status)
+{
+    if (!status)
+        return;
+
+    // Parameter rows can be added while another workflow panel is active.
+    // Refresh once immediately and once after QStackedWidget finishes showing
+    // this page so the first visit displays the current model contents.
+    refreshTables();
+    QTimer::singleShot(0, this, &RandomVariablesWidget::refreshTables);
+}
+
+
+void RandomVariablesWidget::refreshTables(void)
+{
+    const QList<RVTableView*> tables{theRVTableView, theConstantTableView};
+    for (RVTableView* table : tables)
+    {
+        if (table == nullptr)
+            continue;
+
+        table->updateTable();
+        table->resizeRowsToContents();
+        table->doItemsLayout();
+        table->viewport()->update();
+    }
 }
 
 
@@ -108,7 +138,7 @@ void RandomVariablesWidget::makeRVWidget(void)
 
     // title & add button
     QHBoxLayout *titleLayout = new QHBoxLayout();
-    //titleLayout->setMargin(10);
+    //titleLayout->setContentsMargins(10, 10, 10, 10);
 
     SectionTitle *title=new SectionTitle();
     title->setText(tr("Input Variables"));
@@ -223,6 +253,8 @@ void RandomVariablesWidget::makeRVWidget(void)
     // From Model
     theConstantTableView->setItemDelegateForColumn(4, labDelegate);
 
+    theConstantTableView->setEditTriggers(QAbstractItemView::AllEditTriggers);
+
     verticalLayout->addWidget(theConstantTableView);
 
     verticalLayout->addStretch(1);
@@ -240,10 +272,7 @@ void RandomVariablesWidget::makeRVWidget(void)
 
     QLabel* widthAdjustLabel = new QLabel();
     widthAdjustLabel->setText("- If the texts in the tables are not showing correctly due to column spacing, double-click on any column header to auto-adjust the table column widths.");
-    QLabel* missingRowsLabel = new QLabel();
-    missingRowsLabel->setText("- Known issue: Sometimes the tables may not showing the contents from all rows. To refresh the tables, please switch over to a different tab on the left sidebar and back.");
     verticalLayout->addWidget(widthAdjustLabel);
-    verticalLayout->addWidget(missingRowsLabel);
 
     QPushButton *loadDialogButton = new QPushButton();
     loadDialogButton->setText(tr("Click here for detailed instructions on using these tables"));
@@ -407,8 +436,15 @@ bool RandomVariablesWidget::outputToJSON(QJsonObject &jsonObject) {
     //auto finalRVPath = pathToRvFile + QDir::separator() + "rvs_input.csv";
     //auto finalFixedPath = pathToFixedFile + QDir::separator() + "fixed_input.csv";
 
-    auto finalRVPath = jsonObject["runDir"].toString() + QDir::separator() + "rvs_input.csv";
-    auto finalFixedPath = jsonObject["runDir"].toString() + QDir::separator() + "fixed_input.csv";
+    // "runDir" exists only in the run flow (assembleInputFile). In File->Save there is no
+    // staging dir, so emit bare names matching the shipped examples; inputFromJSON resolves
+    // them against the config's own folder (loadFile sets QDir::currentPath() to it).
+    // .value() (const) avoids the non-const operator[] inserting a spurious "runDir": null.
+    const QString runDir = jsonObject.value("runDir").toString();
+    auto finalRVPath = runDir.isEmpty() ? QString("rvs_input.csv")
+                                        : runDir + QDir::separator() + "rvs_input.csv";
+    auto finalFixedPath = runDir.isEmpty() ? QString("fixed_input.csv")
+                                           : runDir + QDir::separator() + "fixed_input.csv";
 
     QJsonObject inputParamObj;
 
@@ -843,6 +879,12 @@ bool RandomVariablesWidget::handleLoadVars(const QString& filePath, RVTableView*
         if(param.isEmpty())
         {
             this->errorMessage("Error, an empty variable row in the input file "+filePath);
+            return false;
+        }
+
+        if(param.size() <= indexOfName)
+        {
+            this->errorMessage("Error, a short variable row (missing the 'Name' column) in the input file "+filePath);
             return false;
         }
 

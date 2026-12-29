@@ -41,7 +41,7 @@ UPDATES, ENHANCEMENTS, OR MODIFICATIONS.
 #include "SimCenterAppWidget.h"
 
 class AssetInputDelegate;
-class OpenSRAPostProcessor;
+class OpenSRAResultsPostProcessor;
 class QGISVisualizationWidget;
 
 class QStackedWidget;
@@ -91,10 +91,10 @@ private:
     QVBoxLayout* mainLayout;
     QWidget* resultsPageWidget;
 
-    AssetInputDelegate* selectComponentsLineEdit;
+    AssetInputDelegate* selectComponentsLineEdit = nullptr;
     QGISVisualizationWidget* theVisualizationWidget;
 
-    std::unique_ptr<OpenSRAPostProcessor> theOpenSRAPostProcessor;
+    std::unique_ptr<OpenSRAResultsPostProcessor> theOpenSRAPostProcessor;
 
 };
 
